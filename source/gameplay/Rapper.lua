@@ -1,5 +1,7 @@
 local Music = require "source.gameplay.Music"
 local Assets = require "source.misc.Assets"
+local ChartButton = require "source.gameplay.ChartButton"
+local Input = require "source.player.Input"
 
 local Rapper = {}
 Rapper.__index = Rapper
@@ -25,9 +27,16 @@ function Rapper:update(dt)
     local barProgress = ((Music.currentBeat - Music.delayInBeats) % 4) / 4
 
     if self.id == RapperTurn then
+        PlayerCanInput = true
         self.x = ChartXPosition + barProgress * (ChartIconSize * ChartLength)
     else
+        PlayerCanInput = false
         self.x = RapperStartingPos
+    end
+
+    if self.movingToStart then
+        if self.id == 2 then PlayerCanInput = true end
+        self.x = (ChartXPosition + barProgress * (ChartIconSize * ChartLength)) - 16 * ChartIconSize
     end
 
     if barProgress > 0.75 then
@@ -41,9 +50,13 @@ function Rapper:update(dt)
         if self.id == 2 and MasterRapper.movingToStart == false and RapperTurn == 2 then
             MasterRapper.movingToStart = true
         end
+    end
 
-        if self.movingToStart then
-            self.x = (ChartXPosition + barProgress * (ChartIconSize * ChartLength)) - 16 * ChartIconSize
+    if PlayerCanInput and self.id == 2 then
+        for _, button in pairs(Input.buttons) do
+            if button.pressAge == 1 then
+                table.insert(PlayerChartButtons, ChartButton.newSingleButton(button.id, self.x, PlayerRapper))
+            end
         end
     end
 

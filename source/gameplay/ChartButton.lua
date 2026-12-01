@@ -4,35 +4,49 @@ local Assets = require "source.misc.Assets"
 local ChartButton = {}
 ChartButton.__index = ChartButton
 
-function ChartButton.newSingleButton(button, tileX, forRapper)
+function ChartButton.newSingleButton(button, posX, forRapper)
     local self = setmetatable({}, ChartButton)
     self.button = button
     self.rotation = 0
     if FlowerMode then
         self.button = 7
     end
-    self.tileX = tileX
-    self.posX = Chart.getChartIconPixelX(self.tileX)
+    self.posX = posX
     self.pressedTime = -1
-    self.width = 2
-    self.height = 0
-    self.scale = 0.75
-    self.colour = {1, 1, 1, 0}
+    self.width = 1
+    self.height = 1
+    self.scale = 1
     self.additive = 0
     self.forRapper = forRapper
     return self
 end
 
-function ChartButton.newButton(button, tileX)
-    table.insert(MasterChartButtons, ChartButton.newSingleButton(button, tileX, MasterRapper))
-    table.insert(PlayerChartButtons, ChartButton.newSingleButton(button, tileX, PlayerRapper))
+function ChartButton.newButton(button, posX)
+    table.insert(MasterChartButtons, ChartButton.newSingleButton(button, posX, MasterRapper))
+    table.insert(PlayerGuideButtons, ChartButton.newSingleButton(button, posX, PlayerRapper))
+end
+
+function ChartButton:pressButton()
+    if self.pressedTime > -1 then return end
+
+    self.pressedTime = 0
+    self.additive = 1
+    self.scale = 1.75
+    flux.to(self, 0.4, {scale = 1, additive = 0}):ease("sineout")
+    if not FlowerMode then
+        flux.to(self, 0.4, {width = -1}):ease("sineinout"):after(self, 0.4, {width = 1}):ease("sineinout")
+    else
+        flux.to(self, 0.4, {rotation = math.rad(180)}):ease("sineout")
+    end
 end
 
 function ChartButton:draw()
+    if self.pressedTime < 0 then return end
+
     for draws = 1, 2 do
-        love.graphics.setColor(self.colour[1], self.colour[2], self.colour[3], self.colour[4])
+        love.graphics.setColor(1, 1, 1, 1)
         if draws > 1 then
-            love.graphics.setColor(self.colour[1], self.colour[2], self.colour[3], self.additive)
+            love.graphics.setColor(1, 1, 1, self.additive)
             love.graphics.setBlendMode("add")
         end
         love.graphics.draw(
@@ -57,25 +71,16 @@ function ChartButton:draw()
 end
 
 function ChartButton:update(dt)
-    if self.forRapper.id == 2 and ChartPlayerButtonsFadeInCounter == 1 then
-        flux.to(self.colour, 0.5, {[4] = 0.75}):ease("sineout")
-        flux.to(self, 0.5, {width = 1, height = 1}):ease("sineout")
+    if self.forRapper == MasterRapper then
+        if self.forRapper.x > self.posX then
+            self:pressButton()
+        end
+    elseif self.forRapper == PlayerRapper then
+        self:pressButton()
     end
 
-    if self.forRapper.x < self.posX or self.pressedTime > -1 then return end
-
-    self.pressedTime = self.pressedTime + 1
-
-    self.colour = {1, 1, 1, 1}
-    self.width = 1
-    self.height = 1
-    self.additive = 1
-    self.scale = 1.75
-    flux.to(self, 0.4, {scale = 1, additive = 0}):ease("sineout")
-    if not FlowerMode then
-        flux.to(self, 0.4, {width = -1}):ease("sineinout"):after(self, 0.4, {width = 1}):ease("sineinout")
-    else
-        flux.to(self, 0.4, {rotation = math.rad(180)}):ease("sineout")
+    if self.pressedTime > -1 then
+        self.pressedTime = self.pressedTime + 1
     end
 end
 

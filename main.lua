@@ -9,6 +9,7 @@ ChartLength = 16
 ChartXPosition, ChartYPosition = (1280 - (ChartIconSize * ChartLength)) / 2, 30
 MasterChartButtons = {}
 PlayerChartButtons = {}
+PlayerGuideButtons = {}
 ChartBar = 0
 ChartPlayerButtonsFadeInCounter = -1
 FlowerMode = false
@@ -17,6 +18,7 @@ MasterRapper = nil
 PlayerRapper = nil
 RapperTurn = 1
 RapperStartingPos = ChartXPosition - 4 * ChartIconSize
+PlayerCanInput = false
 
 local nextFrame = love.timer.getTime()
 
@@ -28,6 +30,7 @@ function love.load()
     Assets.loadAssetGroup("Stage" .. StageID)
 
     Music = require "source.gameplay.Music"
+    Input = require "source.player.Input"
     Chart = require "source.gameplay.Chart"
     ChartButton = require "source.gameplay.ChartButton"
     Rapper = require "source.gameplay.Rapper"
@@ -66,15 +69,17 @@ function love.draw()
 end
 
 function love.update(dt)
-    if ChartPlayerButtonsFadeInCounter > -1 then
-        ChartPlayerButtonsFadeInCounter = ChartPlayerButtonsFadeInCounter + 1
-    end
     Music.update(dt)
+    Input.update(dt)
     if Music.currentBeat >= Music.delayInBeats then
+        Chart.update(dt)
         for _, i in ipairs(MasterChartButtons) do i:update(dt) end
         for _, i in ipairs(PlayerChartButtons) do i:update(dt) end
         MasterRapper:update(dt)
         PlayerRapper:update(dt)
+    end
+    if ChartPlayerButtonsFadeInCounter > -1 then
+        ChartPlayerButtonsFadeInCounter = ChartPlayerButtonsFadeInCounter + 1
     end
     flux.update(dt)
     nextFrame = nextFrame + 1 / TargetFPS

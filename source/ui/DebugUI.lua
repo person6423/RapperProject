@@ -1,4 +1,5 @@
 local Music = require "source.gameplay.Music"
+local Input = require "source.player.Input"
 
 local padding = 10
 local textHeight = 15
@@ -18,7 +19,15 @@ function DebugUI.draw()
         "Flower Mode: " .. (FlowerMode and "true" or "false"),
         "Rapper Turn: " .. (RapperTurn == 1 and "Master" or "Player"),
         "",
-        "StageID: " .. StageID
+        "StageID: " .. StageID,
+        "",
+        "Player Can Input: " .. (PlayerCanInput and "true" or "false"),
+        "Triangle Pressed Age: " .. Input.buttons.triangle.pressAge,
+        "Circle Pressed Age: " .. Input.buttons.circle.pressAge,
+        "Cross Pressed Age: " .. Input.buttons.cross.pressAge,
+        "Square Pressed Age: " .. Input.buttons.square.pressAge,
+        "L1 Pressed Age: " .. Input.buttons.l1.pressAge,
+        "R1 Pressed Age: " .. Input.buttons.r1.pressAge,
     }
 
     local longestWidth = 0
