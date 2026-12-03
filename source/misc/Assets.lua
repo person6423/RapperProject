@@ -1,4 +1,4 @@
-local PersonsLoveLib = require "libraries.PersonsLoveLib"
+local LovelyLibrary = require "libraries.LovelyLibrary"
 
 local manifest = love.filesystem.load("source/misc/AssetManifest.lua")()
 
@@ -42,7 +42,7 @@ function Assets.loadAssetGroup(groupName)
             if a.rows or a.cols then
                 local rows, cols = a.rows or 1, a.cols or 1
                 local fw, fh = img:getWidth() / cols, img:getHeight() / rows
-                Assets.quads[key] = PersonsLoveLib.sliceSheet(img, fw, fh)
+                Assets.quads[key] = LovelyLibrary.sliceSheet(img, fw, fh)
             end
 
         else

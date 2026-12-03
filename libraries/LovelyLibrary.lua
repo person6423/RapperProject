@@ -1,11 +1,11 @@
-local PersonsLoveLib = {}
+local LovelyLibrary = {}
 
 print("--------------------------------------")
-print("PersonsLoveLib is installed & working!")
+print("LovelyLibrary is installed & working!")
 print("--------------------------------------")
 print()
 
-function PersonsLoveLib.sliceSheet(image, fw, fh)
+function LovelyLibrary.sliceSheet(image, fw, fh)
     local quads = {}
     for y = 0, image:getHeight() - fh, fh do
         for x = 0, image:getWidth() - fw, fw do
@@ -15,4 +15,4 @@ function PersonsLoveLib.sliceSheet(image, fw, fh)
     return quads
 end
 
-return PersonsLoveLib
+return LovelyLibrary
