@@ -2,6 +2,7 @@ local flux = require "libraries.flux"
 local Assets = require "source.misc.Assets"
 
 local guideButtonColor, guideButtonSize = {1, 1, 1, 0}, {width = 2, height = 0}
+local chartIconScale = 1
 
 local Chart = {}
 
@@ -61,16 +62,18 @@ function Chart.drawChart(rapper)
 
     for i = 0, ChartLength - 1 do
         local ClipToUse = Assets.quads.ChartIcons[8]
+        local ScaleToUse = 1
         local IconX = Chart.getChartIconPixelX(i)
         if (i) % 4 == 0 then
+            ScaleToUse = chartIconScale
             ClipToUse = Assets.quads.ChartIcons[9]
         end
 
-        love.graphics.draw(Assets.images.ChartIcons, ClipToUse, IconX, Yposition)
+        love.graphics.draw(Assets.images.ChartIcons, ClipToUse, IconX + ChartIconSize / 2, Yposition + ChartIconSize / 2, math.rad(((ScaleToUse - 1) * 1.5) * 90), ScaleToUse, ScaleToUse, ChartIconSize / 2, ChartIconSize / 2)
 
         if IconX < rapper.x then
             love.graphics.setBlendMode("add")
-            love.graphics.draw(Assets.images.ChartIcons, ClipToUse, IconX, Yposition)
+            love.graphics.draw(Assets.images.ChartIcons, ClipToUse, IconX + ChartIconSize / 2, Yposition + ChartIconSize / 2, math.rad(((ScaleToUse - 1) * 1.5) * 90), ScaleToUse, ScaleToUse, ChartIconSize / 2, ChartIconSize / 2)
             love.graphics.setBlendMode("alpha")
         end
     end
@@ -105,6 +108,17 @@ function Chart.update(dt)
     if ChartPlayerButtonsFadeInCounter == 1 then
         flux.to(guideButtonColor, 0.5, {[4] = 0.75}):ease("sineout")
         flux.to(guideButtonSize, 0.5, {width = 1, height = 1}):ease("sineout")
+    end
+
+    if chartIconScale > 1 then
+        chartIconScale = chartIconScale - (dt * 2)
+        if chartIconScale < 1 then
+            chartIconScale = 1
+        end
+    end
+
+    if Music.onBeat then
+        chartIconScale = 1.5
     end
 end
 
